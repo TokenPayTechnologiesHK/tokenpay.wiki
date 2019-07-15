@@ -46,6 +46,8 @@ That is the TokenPay daemon.
 
 ### Launch the TokenPay daemon
 
+Execute the freshly built binary:
+
 `$HOME/build/tokenpay/src/tokenpayd`
 
 You can give additional arguments to the daemon when launching it depending on your needs. Options you might find useful include:
@@ -60,4 +62,14 @@ See the full list of options with the following:
 
 ### Use the TokenPay blockchain RPC API
 
-Todo.
+After having started the daemon (you have it running either in the background or in another terminal window, so if I were to look for it with `ps aux` I would definitely see `tokenpayd` running), you can start using the RPC API.
+
+If you don't have yet a RPC client setup in your own project, you can start testing the TokenPay RPC API using the very daemon binary you used for launching the blockchain client. So while `tokenpayd` is running, try calling an endpoint like this (probably from another terminal window):
+
+`$HOME/build/tokenpay/src/tokenpayd getinfo`
+
+You can get a list of all the API endpoints supported by this:
+
+`$HOME/build/tokenpay/src/tokenpayd help`
+
+### Generating addresses
