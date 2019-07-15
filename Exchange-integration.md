@@ -3,15 +3,18 @@ These are instructions and notes for developers who want to integrate TokenPay f
 Assuming a Linux-based system (instructions are Ubuntu specific, but for other distributions it should be very similar), the next steps should be followed:
 
 Install git
+
 `sudo apt-get install git`
 
 Clone the repository:
+
 `mkdir $HOME/build`
 `cd $HOME/build`
 `git clone --recurse-submodules https://github.com/TokenPayTechnologiesHK/tokenpay`
 `cd $HOME/build/tokenpay`
 
 Install dependencies
+
 `sudo install -y -q --no-install-recommends --no-upgrade libtool \`
                                                         `autotools-dev \`
                                                         `automake \`
