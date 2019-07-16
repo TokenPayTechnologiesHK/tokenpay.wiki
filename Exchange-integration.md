@@ -1,3 +1,5 @@
+### Introduction
+
 These are instructions and notes for developers who want to integrate TokenPay for listing the coin on an exchange.
 
 Assuming a Linux-based system (instructions are Ubuntu specific, but for other distributions it should be very similar), the next steps should be followed:
@@ -82,7 +84,9 @@ Generating a simple P2PKH address can be done via the `getnewaddress` RPC endpoi
 
 Keep in mind that for the TokenPay Mainnet, P2PKH addresses will always start with a capital `T`.
 
-If you'd like to generate a multisignature address instead, like it is frequently the case for exchanges, this can be done using the `addmultisigaddress` RPC endpoint. For example, to generate a multisignature address where 3 out of 5  signatures are required for spending, we can use something like this (note that we provide the minimum number required 3 and the full list of addresses -- 5 in this case):
+If you'd like to generate a multisignature address instead, like it is frequently the case for exchanges, this can be done using the `addmultisigaddress` RPC endpoint.
+
+For example, to generate a multisignature address where 3 out of 5  signatures are required for spending, we can use something like below. Note that we provide the minimum number required (3) and the full list of addresses (5 address in this case).
 
 `hello-world@hello-world:~/Desktop/tokenpay$ ./src/tokenpayd addmultisigaddress 3 "[\"TX43ozaMKztaiwfZN9QfXUyYk9xphb4H9G\", \"TMzgmPaa31GAuHSca7LtBZBRPJGgvijj8a\", \"TT7oo1BWr9iUwyJ1WykWg7FLWfWzkhTXW2\", \"TX5x7BsoFDoyaysETW9ohXq8ZfLGWDBpNb\", \"TYmwHDCwsncS1G2TuLRFGeuctqJJA1dcKq\"]"`
 
@@ -90,11 +94,17 @@ If you'd like to generate a multisignature address instead, like it is frequentl
 
 The same API call being made with an actual raw JSON-RPC request using the `curl` client looks like this:
 
-`hello-world@hello-world:~/Desktop/tokenpay$ curl --data-binary '{"jsonrpc":"2.0","id":"0","method":"addmultisigaddress","params":[3, ["TX43ozaMKztaiwfZN9QfXUyYk9xphb4H9G", "TMzgmPaa31GAuHSca7LtBZBRPJGgvijj8a", "TT7oo1BWr9iUwyJ1WykWg7FLWfWzkhTXW2", "TX5x7BsoFDoyaysETW9ohXq8ZfLGWDBpNb", "TYmwHDCwsncS1G2TuLRFGeuctqJJA1dcKq"]]}' -H 'content-type:text/plain;' http://rpcusername:rpcpassword@localhost:8800`
+`hello-world@hello-world:~/Desktop/tokenpay$ curl --data-binary '{"jsonrpc":"2.0","id":"0","method":"addmultisigaddress","params":[3, ["TX43ozaMKztaiwfZN9QfXUyYk9xphb4H9G", "TMzgmPaa31GAuHSca7LtBZBRPJGgvijj8a", "TT7oo1BWr9iUwyJ1WykWg7FLWfWzkhTXW2", "TX5x7BsoFDoyaysETW9ohXq8ZfLGWDBpNb", "TF4GKyLfH7Bzq8Yr5QBPmXtsZKtxsQP57c"]]}' -H 'content-type:text/plain;' http://rpcusername:rpcpassword@localhost:8800`
 
 `{"result":"shkWtdJLrD2HdznL7vyaracZMS7XnJGnVF","error":null,"id":"0"}`
 
-Keep in mind that for the TokenPay Mainnet, P2SH addresses (like multisignature addresses or any other type of smart contract address) may start with either a lowercase `t` or lowercase `s`. So both are possible. Do not mistake a Mainnet P2SH address with a Testnet P2PKH address (which always starts with lowercase `t`) or with Mainnet/Testnet stealth address (which always starts with lowercase `s`).
+Keep in mind that for the TokenPay Mainnet, P2SH addresses (like multisignature addresses or any other type of smart contract address) may start with either a lowercase `t` OR with a lowercase `s`. So both are possible, as you can see from the examples above.
 
+Do not mistake a Mainnet P2SH address with a Testnet P2PKH address (which always starts with lowercase `t`) or with Mainnet/Testnet stealth address (which always starts with lowercase `s`, but is nearly three times as long as a normal P2PKH/P2SH address).
 
+The Testnet is only accessible when the daemon has been started with `-testnet` option (and if you're calling RPC endpoints via the daemon then you need to specify `-testnet` there as well like in `./tokenpayd -testnet getinfo`), so unless you know that you have been using `-testnet` on purpose, there should not be any confusions and `t`/`s` addresses that are 25-35 characters long will indeed be Mainnet P2SH ones.
+
+### Using the right amount of fee when sending transaction
+
+In Progress
 
