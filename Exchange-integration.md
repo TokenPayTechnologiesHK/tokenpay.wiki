@@ -104,7 +104,42 @@ Do not mistake Mainnet P2SH addresses with Testnet P2PKH addresses (which always
 
 The Testnet is only accessible when the daemon is launched with `-testnet` option (and if you're calling RPC endpoints via the daemon then you need to specify `-testnet` there as well like `./tokenpayd -testnet getinfo`), so unless you have been using the `-testnet` option purposefully, there should not be any confusions and `t`/`s` addresses that are 25-35 characters long will indeed be Mainnet P2SH ones.
 
-### Use the correct amount of fee when sending transactions
+### Create transactions without using the wallet software and determine the correct fee
 
-In Progress -- TODO
+You can use the RPC API for sending funds via endpoints like `sendtoaddress` or `sendmany`. In this case the wallet software will know exactly how to build the transaction and what fees are necessary. Everything will work like a charm without any intervention from your side besides calling the right endpoints with the expected parameters.
 
+However, as it is usually the case with exchanges, you have your own infrastructure and software for sending out payments so most likely you would rather create the transaction yourself. Maybe you are using libraries like [bitcoinjs-lib](https://github.com/bitcoinjs/bitcoinjs-lib), [libbitcoin](https://github.com/libbitcoin/libbitcoin-system) or [bitcoinj](https://github.com/bitcoinj/bitcoinj) or maybe you are building the raw transaction yourself without any library -- this is all depending on your specific needs, environment and techstack.
+
+There are two things you need to take into account when creating transactions with software other than the official TokenPay client:
+- the structure of a TPAY transaction is a tiny bit different from an ordinary Bitcoin-based-blockchain one
+- the fee needed for successfully broadcasting the transaction might not be the usual 0.0001 TPAY
+
+Let's tackle these two issues one by one. Firstly, the difference in the data format and structure of the transaction.
+
+A TokenPay transaction respects the same format of a [Bitcoin transaction](https://en.bitcoin.it/wiki/Protocol_documentation#tx), except that there is no witness data (so no 2-byte flag after the `version` field and no `tx_witnesses` field) and, additionally, there is an extra field after the `version` field called `nTime` which is an unsigned 32-bit integer and represents the Unix timestamp when the transaction has been created. You can take a look at [how we customized bitcoinjs-lib](https://github.com/devalexn/bitcoinjs-lib/commit/a3de0396df0020678fd9574bb3334130c33d5870) to include this extra `nTime` field in the transactions it produces. Similar easy modifications can be done to any library that knows how to build Bitcoin transactions.
+
+Secondly, let's see how you can figure out what amount of fee you need to include for the successful broadcast and acceptance of your transaction.
+
+When creating the transaction, include first a basic, default fee of 0.0001 TPAY. Build the transaction and get the raw hex output. Then use the RPC API endpoint `estimatesmartfee` like this:
+
+`hello-world@hello-world:~/Desktop/tokenpay$ ./src/tokenpayd estimatesmartfee 0100000080b9c35c012eb9a04d0e8985c5a45feb425aeeba18d97d71d493d419097fbbae8183db28390100000049483045022100e4a6134e85362a226417bff48e6128cc9edbef5e97de9f1a0a88afb4342062f00220473e8b565f8405312b4ec4a18f569fb8c17fc930a0f7e0d61db2ea46b79d5c0301ffffffff02000000000000000000a08ecb771900000023210300f7d2773a529cebea627600e6f2e6722eb338d8991cb6053d1a6d0f13da9504ac00000000`
+
+`{`
+`"fee" : 10000`
+`}`
+
+The response you get will be in satoshis. So 10000 satoshis is the default 0.0001 TPAY fee.
+
+If the response was a larger amount, just update the fee and rebuild the transaction. Most of the time this will be enough and the updated value will be sufficient for the transaction.
+
+However, if you want to be absolutely bullet-proof, a 100% correct algorithm would keep calling `estimatesmartfee` until the response will be the exact same amount that had been used when creating the transaction that was passed to `estimatesmartfee`.
+
+In other words, if you got a response other than the amount you just used, you would need to update the value and repeat the process until the response you get is the amount you use. I really cannot imagine more than a handful of cases where this might be required, but as I said, for bullet-proof implementation this algorithm should run as a loop.
+
+Finally, when you have the correct hex, just call the `sendrawtransaction` endpoint with that hex and that's it, your transaction will now be propagated across the network.
+
+### Final notes
+
+This wiki does not aim to be an exhaustive tutorial so there might be corner cases that have not been described or build issues or other kind of other problems.
+
+Shall you have any issue with integrating TokenPay into your exchange, please feel free to e-mail the lead developer directly at tserbana@tokenpay.com.
