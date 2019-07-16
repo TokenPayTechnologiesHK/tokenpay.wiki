@@ -2,7 +2,7 @@
 
 These are instructions and notes for developers who want to integrate TokenPay for listing the coin on an exchange.
 
-Assuming a Linux-based system (instructions are Ubuntu specific, but for other distributions it should be very similar), the next steps should be followed:
+Assuming a Linux-based system (instructions are Ubuntu specific, but for other Linux distributions or Unix-based systems it should be similar), the next steps are to be followed:
 
 ### Download the source code
 
@@ -52,7 +52,7 @@ Execute the freshly built binary:
 
 `$HOME/build/tokenpay/src/tokenpayd`
 
-You can give additional arguments to the daemon when launching it depending on your needs. Options you might find useful include:
+You can give additional arguments to the daemon when launching it, depending on your needs. Options you might find useful include:
 
 `-datadir=<dir>` if you created the data directory at a different location than `$HOME/.tokenpay`
 
@@ -64,17 +64,17 @@ See the full list of options with the following:
 
 ### Use the TokenPay blockchain RPC API
 
-After having started the daemon (you have it running either in the background or in another terminal window, so if I were to look for it with `ps aux` I would definitely see `tokenpayd` running), you can start using the RPC API.
+After having started the daemon (you have it running either in the background or in another terminal window, so if you were to look for it with `ps aux`, you would definitely see `tokenpayd` running), you can start using the RPC API.
 
 If you don't have yet a RPC client setup in your own project, you can start testing the TokenPay RPC API using the very daemon binary you used for launching the blockchain client. So while `tokenpayd` is running, try calling an endpoint like this (probably from another terminal window):
 
 `$HOME/build/tokenpay/src/tokenpayd getinfo`
 
-You can get a list of all the API endpoints supported by this:
+You can get a list of all the API endpoints supported with the following:
 
 `$HOME/build/tokenpay/src/tokenpayd help`
 
-### Generating addresses
+### Generate addresses
 
 Generating a simple P2PKH address can be done via the `getnewaddress` RPC endpoint, for example:
 
@@ -86,13 +86,13 @@ Keep in mind that for the TokenPay Mainnet, P2PKH addresses will always start wi
 
 If you'd like to generate a multisignature address instead, like it is frequently the case for exchanges, this can be done using the `addmultisigaddress` RPC endpoint.
 
-For example, to generate a multisignature address where 3 out of 5  signatures are required for spending, we can use something like below. Note that we provide the minimum number required (3) and the full list of addresses (5 address in this case).
+For example, to generate a multisignature address where 3 out of 5  signatures are required for spending, we can use something like below. Note that we provide the minimum number required (3) and the full list of addresses (5 addresses in this case).
 
 `hello-world@hello-world:~/Desktop/tokenpay$ ./src/tokenpayd addmultisigaddress 3 "[\"TX43ozaMKztaiwfZN9QfXUyYk9xphb4H9G\", \"TMzgmPaa31GAuHSca7LtBZBRPJGgvijj8a\", \"TT7oo1BWr9iUwyJ1WykWg7FLWfWzkhTXW2\", \"TX5x7BsoFDoyaysETW9ohXq8ZfLGWDBpNb\", \"TYmwHDCwsncS1G2TuLRFGeuctqJJA1dcKq\"]"`
 
 `t158682qNHpxPnH4LYCikgqJBKoVsPyhhg`
 
-The same API call being made with an actual raw JSON-RPC request using the `curl` client looks like this:
+The same API call made with an actual raw JSON-RPC request using the `curl` client looks like this:
 
 `hello-world@hello-world:~/Desktop/tokenpay$ curl --data-binary '{"jsonrpc":"2.0","id":"0","method":"addmultisigaddress","params":[3, ["TX43ozaMKztaiwfZN9QfXUyYk9xphb4H9G", "TMzgmPaa31GAuHSca7LtBZBRPJGgvijj8a", "TT7oo1BWr9iUwyJ1WykWg7FLWfWzkhTXW2", "TX5x7BsoFDoyaysETW9ohXq8ZfLGWDBpNb", "TF4GKyLfH7Bzq8Yr5QBPmXtsZKtxsQP57c"]]}' -H 'content-type:text/plain;' http://rpcusername:rpcpassword@localhost:8800`
 
@@ -100,11 +100,11 @@ The same API call being made with an actual raw JSON-RPC request using the `curl
 
 Keep in mind that for the TokenPay Mainnet, P2SH addresses (like multisignature addresses or any other type of smart contract address) may start with either a lowercase `t` OR with a lowercase `s`. So both are possible, as you can see from the examples above.
 
-Do not mistake a Mainnet P2SH address with a Testnet P2PKH address (which always starts with lowercase `t`) or with Mainnet/Testnet stealth address (which always starts with lowercase `s`, but is nearly three times as long as a normal P2PKH/P2SH address).
+Do not mistake Mainnet P2SH addresses with Testnet P2PKH addresses (which always start with lowercase `t`) or with Mainnet/Testnet stealth addresses (which always start with lowercase `s`, but are nearly three times as long as normal P2PKH/P2SH addresses).
 
-The Testnet is only accessible when the daemon has been started with `-testnet` option (and if you're calling RPC endpoints via the daemon then you need to specify `-testnet` there as well like in `./tokenpayd -testnet getinfo`), so unless you know that you have been using `-testnet` on purpose, there should not be any confusions and `t`/`s` addresses that are 25-35 characters long will indeed be Mainnet P2SH ones.
+The Testnet is only accessible when the daemon is launched with `-testnet` option (and if you're calling RPC endpoints via the daemon then you need to specify `-testnet` there as well like `./tokenpayd -testnet getinfo`), so unless you have been using the `-testnet` option purposefully, there should not be any confusions and `t`/`s` addresses that are 25-35 characters long will indeed be Mainnet P2SH ones.
 
-### Using the right amount of fee when sending transaction
+### Use the correct amount of fee when sending transactions
 
-In Progress
+In Progress -- TODO
 
