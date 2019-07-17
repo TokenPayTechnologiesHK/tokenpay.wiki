@@ -120,7 +120,7 @@ A TokenPay transaction respects the same format of a [Bitcoin transaction](https
 
 Secondly, let's see how you can figure out what amount of fee you need to include for the successful broadcast and acceptance of your transaction.
 
-When creating the transaction, include first a basic, default fee of 0.0001 TPAY. Build the transaction and get the raw hex output. Then use the RPC API endpoint `estimatesmartfee` like this:
+When creating the transaction, include first a basic, default fee of 0.0001 TPAY. Build the transaction (completely with signatures and everything) and then get the raw hex output. Then use the RPC API endpoint `estimatesmartfee` like this:
 
 `hello-world@hello-world:~/Desktop/tokenpay$ ./src/tokenpayd estimatesmartfee 0100000080b9c35c012eb9a04d0e8985c5a45feb425aeeba18d97d71d493d419097fbbae8183db28390100000049483045022100e4a6134e85362a226417bff48e6128cc9edbef5e97de9f1a0a88afb4342062f00220473e8b565f8405312b4ec4a18f569fb8c17fc930a0f7e0d61db2ea46b79d5c0301ffffffff02000000000000000000a08ecb771900000023210300f7d2773a529cebea627600e6f2e6722eb338d8991cb6053d1a6d0f13da9504ac00000000`
 
@@ -137,6 +137,12 @@ However, if you want to be absolutely bullet-proof, a 100% correct algorithm wou
 In other words, if you got a response other than the amount you just used, you would need to update the value and repeat the process until the response you get is the amount you use. I really cannot imagine more than a handful of cases where this might be required, but as I said, for bullet-proof implementation this algorithm should run as a loop.
 
 Finally, when you have the correct hex, just call the `sendrawtransaction` endpoint with that hex and that's it, your transaction will now be propagated across the network.
+
+`hello-world@hello-world:~/Desktop/tokenpay$ ./src/tokenpayd sendrawtransaction 0100000080b9c35c012eb9a04d0e8985c5a45feb425aeeba18d97d71d493d419097fbbae8183db28390100000049483045022100e4a6134e85362a226417bff48e6128cc9edbef5e97de9f1a0a88afb4342062f00220473e8b565f8405312b4ec4a18f569fb8c17fc930a0f7e0d61db2ea46b79d5c0301ffffffff02000000000000000000a08ecb771900000023210300f7d2773a529cebea627600e6f2e6722eb338d8991cb6053d1a6d0f13da9504ac00000000`
+
+`da4083869283f6dac73a93737fe86473622b762ca1023af4b3db40d45c5ac5d7`
+
+The API will respond with the ID of your freshly broadcasted transaction if the process was successful or otherwise it will indicate what errors occurred.
 
 ### Final notes
 
