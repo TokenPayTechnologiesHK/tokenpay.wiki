@@ -148,4 +148,4 @@ The API will respond with the ID of your freshly broadcasted transaction if the 
 
 This wiki does not aim to be an exhaustive tutorial so there might be corner cases that have not been described or build issues or other kind of other problems.
 
-Shall you have any issue with integrating TokenPay into your exchange, please feel free to e-mail the lead developer directly at tserbana@tokenpay.com.
+Shall you have any issue with integrating TokenPay into your exchange, please feel free to e-mail the lead developer directly at team@tokenpay.com.
